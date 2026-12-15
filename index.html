@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <title>RIPPLE.NAIL.STUDIO 線上預約</title>
+  <style>
+    :root {
+      --bg: #fdf8f9;
+      --card: #ffffff;
+      --primary: #d96b88;
+      --primary-dark: #b84f6c;
+      --primary-soft: #fce8ee;
+      --primary-border: #f3c2d0;
+      --text: #3a2e32;
+      --muted: #8f7e84;
+      --border: #efe4e7;
+      --full-bg: #f4f1f2;
+      --full-text: #b8aeb1;
+      --success: #2e7d5a;
+      --success-bg: #edf8f2;
+      --error: #c6384d;
+      --error-bg: #fdecef;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background: linear-gradient(180deg, #fdf3f6 0%, #faf6f7 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 18px 14px 48px;
+      line-height: 1.55;
+    }
+
+    .container {
+      max-width: 500px;
+      margin: 0 auto;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .cat-hero {
+      display: block;
+      width: 100%;
+      max-width: 225px;
+      height: auto;
+      margin: 0 auto 6px;
+      filter: drop-shadow(0 4px 10px rgba(184, 79, 108, 0.08));
+    }
+
+    .studio-badge {
+      display: inline-block;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+      letter-spacing: 0.5px;
+    }
+
+    .header h1 {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: 1.8px;
+      margin-bottom: 4px;
+    }
+
+    .header p {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .quick-nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 7px;
+      margin-bottom: 16px;
+    }
+
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1px solid var(--primary-border);
+      color: var(--primary-dark);
+      font-size: 12px;
+      font-weight: 600;
+      font-family: inherit;
+      text-decoration: none;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(184, 79, 108, 0.05);
+      transition: all 0.15s ease;
+    }
+
+    .nav-pill:hover {
+      background: var(--primary-soft);
+      transform: translateY(-1px);
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 20px rgba(184, 79, 108, 0.06);
+      border: 1px solid var(--border);
+    }
+
+    .step-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .step-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .cal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .cal-month { font-size: 16px; font-weight: 700; letter-spacing: 0.5px; }
+
+    .cal-nav {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s;
+    }
+
+    .cal-nav:hover { background: var(--primary-soft); }
+
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+
+    .cal-day {
+      aspect-ratio: 1 / 1;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      position: relative;
+      user-select: none;
+      transition: all 0.15s ease;
+    }
+
+    .cal-day.empty { visibility: hidden; }
+    .cal-day.closed { color: #cfc6c9; background: transparent; cursor: default; }
+
+    .cal-day.full {
+      background: var(--full-bg);
+      color: var(--full-text);
+      cursor: not-allowed;
+    }
+
+    .cal-day.full .day-sub { font-size: 9px; color: #b8aeb1; line-height: 1; margin-top: 2px; }
+
+    .cal-day.available {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border-color: var(--primary-border);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .cal-day.available:hover { background: #f9d6e1; transform: translateY(-1px); }
+
+    .cal-day.available .day-sub {
+      font-size: 9px;
+      color: var(--primary-dark);
+      font-weight: 600;
+      line-height: 1;
+      margin-top: 2px;
+    }
+
+    .cal-day.selected {
+      background: var(--primary) !important;
+      color: #ffffff !important;
+      border-color: var(--primary-dark) !important;
+      box-shadow: 0 4px 12px rgba(217, 107, 136, 0.35);
+    }
+
+    .cal-day.selected .day-sub { color: #fff0f4 !important; }
+
+    .legend {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+    .dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+    .dot.avail { background: var(--primary-soft); border: 1px solid var(--primary); }
+    .dot.sel { background: var(--primary); }
+    .dot.full { background: var(--full-bg); border: 1px solid #d9d0d3; }
+
+    .selected-date-label {
+      font-size: 13px;
+      color: var(--primary-dark);
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .slots-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    @media (min-width: 420px) { .slots-grid { grid-template-columns: repeat(4, 1fr); } }
+
+    .slot-btn {
+      padding: 10px 6px;
+      border-radius: 10px;
+      border: 1px solid var(--primary-border);
+      background: #fff;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .slot-btn:hover { background: var(--primary-soft); border-color: var(--primary); }
+    .slot-btn.selected {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary-dark);
+      box-shadow: 0 3px 10px rgba(217, 107, 136, 0.3);
+    }
+
+    .slot-hint {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+      background: #faf5f7;
+      padding: 8px 10px;
+      border-radius: 8px;
+    }
+
+    .empty-state { text-align: center; padding: 18px 10px; color: var(--muted); font-size: 14px; }
+
+    .rules-card {
+      background: linear-gradient(180deg, #fff9fb 0%, #ffffff 100%);
+      border: 1.5px solid var(--primary-border);
+    }
+
+    .rules-list { list-style: none; display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+
+    .rules-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 13.5px;
+      color: var(--text);
+      background: #fff5f8;
+      border: 1px solid #f6dce4;
+      padding: 9px 11px;
+      border-radius: 10px;
+    }
+
+    .rule-icon { flex-shrink: 0; font-size: 14px; line-height: 1.4; }
+
+    .agree-box {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      cursor: pointer;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--primary-dark);
+      user-select: none;
+    }
+
+    .agree-box input {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: var(--text); }
+    .field label span { color: var(--primary); }
+
+    .field input {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1px solid #e4d4d9;
+      font-size: 15px;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      background: #fff;
+    }
+
+    .field input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(217, 107, 136, 0.15); }
+
+    .submit-btn {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+      margin-top: 6px;
+    }
+
+    .submit-btn:hover:not(:disabled) { background: var(--primary-dark); }
+    .submit-btn:active:not(:disabled) { transform: scale(0.99); }
+    .submit-btn:disabled { background: #dfbfc8; cursor: not-allowed; }
+
+    .alert { padding: 11px 13px; border-radius: 10px; font-size: 13px; margin-bottom: 12px; display: none; }
+    .alert.error { display: block; background: var(--error-bg); color: var(--error); border: 1px solid #f5c2ca; }
+
+    .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .section-title { font-size: 16px; font-weight: 700; color: var(--text); }
+
+    .tap-hint {
+      font-size: 11.5px;
+      color: var(--primary-dark);
+      background: var(--primary-soft);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .pricelist-wrap {
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1.5px solid var(--primary-border);
+      cursor: zoom-in;
+      background: #f8f9fb;
+    }
+
+    .pricelist-img { display: block; width: 100%; height: auto; }
+
+    .pay-card {
+      background: linear-gradient(180deg, #fff7fa 0%, #ffffff 100%);
+      border: 1.5px solid var(--primary-border);
+      text-align: center;
+    }
+
+    .cat-mini { display: block; width: 115px; height: auto; margin: 0 auto 4px; }
+    .pay-brand { font-size: 12px; font-weight: 700; letter-spacing: 1.4px; color: var(--primary-dark); margin-bottom: 2px; }
+    .pay-heading { font-size: 21px; font-weight: 800; color: var(--text); margin-bottom: 4px; }
+    .pay-sub { font-size: 12.5px; color: var(--muted); margin-bottom: 14px; }
+
+    .qr-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    @media (max-width: 320px) { .qr-grid { grid-template-columns: 1fr; } }
+
+    .qr-item {
+      background: #ffffff;
+      border: 1px solid var(--primary-border);
+      border-radius: 14px;
+      padding: 12px 10px 10px;
+      box-shadow: 0 3px 12px rgba(184, 79, 108, 0.06);
+      cursor: zoom-in;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .qr-item:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(184, 79, 108, 0.12); }
+    .qr-title { font-size: 14px; font-weight: 700; color: var(--text); }
+    .qr-desc { font-size: 11px; color: var(--muted); margin-bottom: 8px; }
+    .qr-box { background: #ffffff; padding: 6px; border-radius: 10px; border: 1px solid #f0e6e9; }
+    .qr-img { display: block; width: 100%; height: auto; background: #ffffff; }
+    .qr-zoom-tip { margin-top: 6px; font-size: 11px; color: var(--primary-dark); font-weight: 600; }
+    .pay-footer-note { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+
+    .wa-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      color: var(--primary-dark);
+      font-size: 13.5px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: background 0.15s;
+    }
+
+    .wa-btn:hover { background: #f8d4e0; }
+
+    .loading-box { text-align: center; padding: 36px 16px; color: var(--muted); font-size: 14px; }
+
+    .spinner {
+      width: 28px;
+      height: 28px;
+      border: 3px solid var(--primary-soft);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      margin: 0 auto 12px;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .success-card { display: none; text-align: center; padding: 24px 18px; }
+
+    .success-icon {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: var(--success-bg);
+      color: var(--success);
+      font-size: 28px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+
+    .success-card h2 { font-size: 20px; margin-bottom: 4px; }
+
+    .summary-box {
+      background: #fdf8f9;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin: 14px 0;
+      text-align: left;
+      font-size: 14px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 5px 0;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .summary-row:last-child { border-bottom: none; }
+    .summary-row .k { color: var(--muted); }
+    .summary-row .v { font-weight: 600; color: var(--text); }
+
+    .deposit-reminder {
+      background: #fff5f8;
+      border: 1px solid var(--primary-border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 14px;
+      font-size: 13px;
+      color: var(--primary-dark);
+      font-weight: 600;
+    }
+
+    .secondary-btn {
+      width: 100%;
+      padding: 11px;
+      border-radius: 12px;
+      border: 1px solid var(--primary);
+      background: #fff;
+      color: var(--primary-dark);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    .secondary-btn:hover { background: var(--primary-soft); }
+
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(38, 26, 30, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 9999;
+    }
+
+    .lightbox.open { display: flex; }
+
+    .lightbox-inner {
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 16px;
+      max-width: 440px;
+      width: 100%;
+      text-align: center;
+      position: relative;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.3);
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .lightbox-close {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: none;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .lightbox-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 10px;
+      padding-right: 28px;
+    }
+
+    .lightbox-img { display: block; width: 100%; height: auto; border-radius: 10px; background: #ffffff; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <img src="./cat-icon.png" class="cat-hero" alt="RIPPLE.NAIL.STUDIO">
+      <div class="studio-badge">💅 線上預約系統</div>
+      <h1 id="studioName">RIPPLE.NAIL.STUDIO</h1>
+      <p id="studioSub">載入最新可預約時段中…</p>
+    </div>
+
+    <div class="quick-nav">
+      <button type="button" class="nav-pill" data-target="sec-booking">📅 立即預約</button>
+      <button type="button" class="nav-pill" data-target="sec-rules">📋 預約規則</button>
+      <button type="button" class="nav-pill" data-target="sec-pricelist">💅 價目表</button>
+      <button type="button" class="nav-pill" data-target="sec-paycode">💳 付款方式</button>
+    </div>
+
+    <div id="loadingBox" class="card loading-box">
+      <div class="spinner"></div>
+      <div>正在讀取即時空位，請稍候…</div>
+    </div>
+
+    <div id="mainView" class="hidden">
+      <div id="errorAlert" class="alert"></div>
+
+      <div id="sec-booking" class="card">
+        <div class="step-title">
+          <span class="step-num">1</span>
+          <span>選擇預約日期</span>
+        </div>
+
+        <div class="cal-header">
+          <button type="button" class="cal-nav" id="prevMonthBtn" aria-label="上個月">‹</button>
+          <div class="cal-month" id="calMonthLabel"></div>
+          <button type="button" class="cal-nav" id="nextMonthBtn" aria-label="下個月">›</button>
+        </div>
+
+        <div class="cal-weekdays">
+          <div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div>
+        </div>
+
+        <div class="cal-grid" id="calGrid"></div>
+
+        <div class="legend">
+          <span class="legend-item"><span class="dot avail"></span>可預約</span>
+          <span class="legend-item"><span class="dot sel"></span>已選擇</span>
+          <span class="legend-item"><span class="dot full"></span>已額滿</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="step-title">
+          <span class="step-num">2</span>
+          <span>選擇開始時間</span>
+        </div>
+        <div id="selectedDateLabel" class="selected-date-label"></div>
+        <div id="slotsContainer"></div>
+        <div id="slotHint" class="slot-hint hidden"></div>
+      </div>
+
+      <div id="sec-rules" class="card rules-card">
+        <div class="step-title">
+          <span class="step-num">3</span>
+          <span>預約規則（預約前必讀）</span>
+        </div>
+        <ul class="rules-list">
+          <li><span class="rule-icon">💳</span><span>預約後訂金 <strong>$100</strong>，付款完成後預約成功</span></li>
+          <li><span class="rule-icon">⏰</span><span>遲到 15 至 20 分鐘簡化款式</span></li>
+          <li><span class="rule-icon">🚫</span><span>30 分鐘視為自動取消，訂金不退</span></li>
+          <li><span class="rule-icon">🤍</span><span>不接男士、灰甲、病甲、咬甲、發霉、發炎、傷口</span></li>
+        </ul>
+        <label class="agree-box" for="agreeRules">
+          <input type="checkbox" id="agreeRules">
+          <span>我已細閱並同意以上預約規則</span>
+        </label>
+      </div>
+
+      <div class="card">
+        <div class="step-title">
+          <span class="step-num">4</span>
+          <span>填寫聯絡資料</span>
+        </div>
+
+        <div class="field">
+          <label for="clientName">姓名 <span>*</span></label>
+          <input type="text" id="clientName" placeholder="請輸入您的稱呼" autocomplete="name">
+        </div>
+
+        <div class="field">
+          <label for="clientPhone">電話 <span>*</span></label>
+          <input type="tel" id="clientPhone" placeholder="請輸入聯絡電話" autocomplete="tel">
+        </div>
+
+        <button type="button" class="submit-btn" id="submitBtn" disabled>確認預約</button>
+      </div>
+    </div>
+
+    <div id="successCard" class="card success-card">
+      <div class="success-icon">✓</div>
+      <h2>已收到您的預約 ♡</h2>
+      <p style="font-size:13px; color:var(--muted);">請於預約後完成訂金 $100 付款，付款完成後即預約成功 ✨</p>
+      <div class="summary-box" id="summaryBox"></div>
+
+      <div class="deposit-reminder">
+        💳 請掃描下方轉數快 FPS 或 PayMe 支付訂金 HK$100，並截圖 WhatsApp 至 94821326 確認預約
+      </div>
+
+      <div class="qr-grid">
+        <div class="qr-item zoomable" data-title="轉數快 FPS（Bank of China）" data-src="./qr-fps.png">
+          <div class="qr-title">轉數快 FPS</div>
+          <div class="qr-desc">Bank of China</div>
+          <div class="qr-box"><img src="./qr-fps.png" class="qr-img" alt="FPS QR Code"></div>
+          <div class="qr-zoom-tip">點擊放大掃描</div>
+        </div>
+        <div class="qr-item zoomable" data-title="PayMe（一掃 PayCode，立即過數）" data-src="./qr-payme.png">
+          <div class="qr-title">PayMe</div>
+          <div class="qr-desc">一掃 PayCode，立即過數</div>
+          <div class="qr-box"><img src="./qr-payme.png" class="qr-img" alt="PayMe QR Code"></div>
+          <div class="qr-zoom-tip">點擊放大掃描</div>
+        </div>
+      </div>
+
+      <a href="https://wa.me/85294821326" target="_blank" rel="noopener" class="wa-btn">
+        💬 WhatsApp 傳送付款截圖 (94821326)
+      </a>
+      <button type="button" class="secondary-btn" id="bookAgainBtn">查看其他可預約時段</button>
+    </div>
+
+    <div id="sec-pricelist" class="card">
+      <div class="section-header">
+        <div class="section-title">💅 價目表 Price List</div>
+        <span class="tap-hint">點擊可放大</span>
+      </div>
+      <div class="pricelist-wrap zoomable" data-title="RIPPLE.NAIL.STUDIO 價目表 Price List" data-src="./price-list.jpg">
+        <img src="./price-list.jpg" class="pricelist-img" alt="RIPPLE.NAIL.STUDIO Price List">
+      </div>
+    </div>
+
+    <div id="sec-paycode" class="card pay-card">
+      <img src="./cat-icon.png" class="cat-mini" alt="RIPPLE.NAIL.STUDIO">
+      <div class="pay-brand">RIPPLE.NAIL.STUDIO</div>
+      <div class="pay-heading">Scan To Pay</div>
+      <p class="pay-sub">訂金 HK$100・付款完成後預約成功（訂金不退）</p>
+
+      <div class="qr-grid">
+        <div class="qr-item zoomable" data-title="轉數快 FPS（Bank of China）" data-src="./qr-fps.png">
+          <div class="qr-title">轉數快 FPS</div>
+          <div class="qr-desc">Bank of China</div>
+          <div class="qr-box"><img src="./qr-fps.png" class="qr-img" alt="FPS QR Code"></div>
+          <div class="qr-zoom-tip">點擊放大掃描</div>
+        </div>
+        <div class="qr-item zoomable" data-title="PayMe（一掃 PayCode，立即過數）" data-src="./qr-payme.png">
+          <div class="qr-title">PayMe</div>
+          <div class="qr-desc">一掃 PayCode，立即過數</div>
+          <div class="qr-box"><img src="./qr-payme.png" class="qr-img" alt="PayMe QR Code"></div>
+          <div class="qr-zoom-tip">點擊放大掃描</div>
+        </div>
+      </div>
+
+      <p class="pay-footer-note">營業時間不定，留意 IG 最新消息或查詢 WhatsApp 94821326</p>
+      <a href="https://wa.me/85294821326" target="_blank" rel="noopener" class="wa-btn">
+        💬 WhatsApp 查詢 / 傳送付款截圖 (94821326)
+      </a>
+    </div>
+  </div>
+
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true">
+    <div class="lightbox-inner">
+      <button type="button" class="lightbox-close" id="lightboxClose" aria-label="關閉">×</button>
+      <div class="lightbox-title" id="lightboxTitle"></div>
+      <img id="lightboxImg" class="lightbox-img" alt="">
+    </div>
+  </div>
+
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycbwn42bSk0meoEfHz-ibma4Ykbuar_I8z_nu4dKFA9QXPyqS9gmdQXbbpwu7ov4kb9bR/exec';
+
+    const state = {
+      data: null,
+      dateMap: {},
+      viewYear: 2026,
+      viewMonth: 11,
+      selectedDate: null,
+      selectedTime: null,
+      submitting: false
+    };
+
+    const $ = id => document.getElementById(id);
+
+    function showError(msg) {
+      const el = $('errorAlert');
+      if (!msg) {
+        el.className = 'alert';
+        el.textContent = '';
+      } else {
+        el.className = 'alert error';
+        el.textContent = msg;
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    function pad(n) { return String(n).padStart(2, '0'); }
+
+    function calcEndTime(startTimeStr, durationMins) {
+      const [h, m] = startTimeStr.split(':').map(Number);
+      const total = h * 60 + m + durationMins;
+      const eh = Math.floor(total / 60) % 24;
+      const em = total % 60;
+      return pad(eh) + ':' + pad(em);
+    }
+
+    async function loadData() {
+      showError('');
+      $('loadingBox').classList.remove('hidden');
+      $('mainView').classList.add('hidden');
+      $('successCard').style.display = 'none';
+
+      try {
+        const res = await fetch(API_URL + '?api=slots', {
+          method: 'GET',
+          credentials: 'omit',
+          cache: 'no-store'
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        onDataLoaded(data);
+      } catch (err) {
+        $('loadingBox').classList.add('hidden');
+        $('mainView').classList.remove('hidden');
+        showError('讀取預約資料失敗：' + (err && err.message ? err.message : err));
+      }
+    }
+
+    function onDataLoaded(data) {
+      state.data = data;
+      state.dateMap = {};
+      data.dates.forEach(d => { state.dateMap[d.date] = d; });
+
+      $('studioName').textContent = data.studioName;
+      const hrs = (data.durationMinutes / 60).toFixed(1).replace(/\.0$/, '');
+      $('studioSub').textContent = `每次服務約 ${hrs} 小時・最少需提前 ${data.minAdvanceHours} 小時預約`;
+
+      state.viewYear = data.defaultYear;
+      state.viewMonth = data.defaultMonth;
+      state.selectedTime = null;
+
+      const firstOpen = data.dates.find(d => !d.isPast && d.slots.length > 0);
+      state.selectedDate = firstOpen ? firstOpen.date : null;
+
+      $('loadingBox').classList.add('hidden');
+      $('mainView').classList.remove('hidden');
+
+      renderCalendar();
+      renderSlots();
+      updateSubmitState();
+    }
+
+    function renderCalendar() {
+      const year = state.viewYear;
+      const month = state.viewMonth;
+      $('calMonthLabel').textContent = `${year} 年 ${month + 1} 月`;
+
+      const firstDayOfWeek = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const grid = $('calGrid');
+      grid.innerHTML = '';
+
+      for (let i = 0; i < firstDayOfWeek; i++) {
+        const empty = document.createElement('div');
+        empty.className = 'cal-day empty';
+        grid.appendChild(empty);
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dateStr = `${year}-${pad(month + 1)}-${pad(day)}`;
+        const info = state.dateMap[dateStr];
+        const cell = document.createElement('div');
+
+        const dayNum = document.createElement('span');
+        dayNum.textContent = String(day);
+        cell.appendChild(dayNum);
+
+        if (!info || info.isPast) {
+          cell.className = 'cal-day closed';
+        } else if (info.slots.length === 0) {
+          cell.className = 'cal-day full';
+          const sub = document.createElement('span');
+          sub.className = 'day-sub';
+          sub.textContent = '已滿';
+          cell.appendChild(sub);
+        } else {
+          cell.className = 'cal-day available' + (state.selectedDate === dateStr ? ' selected' : '');
+          const sub = document.createElement('span');
+          sub.className = 'day-sub';
+          sub.textContent = `${info.slots.length}空位`;
+          cell.appendChild(sub);
+
+          cell.addEventListener('click', () => {
+            state.selectedDate = dateStr;
+            state.selectedTime = null;
+            showError('');
+            renderCalendar();
+            renderSlots();
+            updateSubmitState();
+          });
+        }
+
+        grid.appendChild(cell);
+      }
+    }
+
+    function renderSlots() {
+      const container = $('slotsContainer');
+      const label = $('selectedDateLabel');
+      const hint = $('slotHint');
+      container.innerHTML = '';
+      hint.classList.add('hidden');
+
+      if (!state.selectedDate) {
+        label.textContent = '';
+        const div = document.createElement('div');
+        div.className = 'empty-state';
+        div.textContent = '目前開放的日期已全數額滿，請留意工作室最新排班公告 🤍';
+        container.appendChild(div);
+        return;
+      }
+
+      const info = state.dateMap[state.selectedDate];
+      if (!info || info.slots.length === 0) {
+        label.textContent = `📅 ${state.selectedDate}`;
+        const div = document.createElement('div');
+        div.className = 'empty-state';
+        div.textContent = '這一天目前沒有可預約時段，請點選其他粉紅色日期。';
+        container.appendChild(div);
+        return;
+      }
+
+      label.textContent = `📅 ${info.date}（${info.weekday}）— 共 ${info.slots.length} 個可預約時段`;
+
+      const grid = document.createElement('div');
+      grid.className = 'slots-grid';
+
+      info.slots.forEach(timeStr => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'slot-btn' + (state.selectedTime === timeStr ? ' selected' : '');
+        btn.textContent = timeStr;
+        btn.addEventListener('click', () => {
+          state.selectedTime = timeStr;
+          showError('');
+          renderSlots();
+          updateSubmitState();
+        });
+        grid.appendChild(btn);
+      });
+
+      container.appendChild(grid);
+
+      if (state.selectedTime && state.data) {
+        const endStr = calcEndTime(state.selectedTime, state.data.durationMinutes);
+        hint.textContent = `已選時段：${info.date}（${info.weekday}） ${state.selectedTime} ～ ${endStr}`;
+        hint.classList.remove('hidden');
+      }
+    }
+
+    function updateSubmitState() {
+      const nameVal = $('clientName').value.trim();
+      const phoneVal = $('clientPhone').value.trim();
+      const agreed = $('agreeRules').checked;
+      const ready = Boolean(state.selectedDate && state.selectedTime && nameVal && phoneVal && agreed && !state.submitting);
+      $('submitBtn').disabled = !ready;
+      $('submitBtn').textContent = state.submitting ? '正在確認預約…' : '確認預約';
+    }
+
+    function renderSuccess(booking) {
+      const box = $('summaryBox');
+      box.innerHTML = '';
+      const info = state.dateMap[booking.date];
+      const weekdayText = info ? `（${info.weekday}）` : '';
+
+      const rows = [
+        ['預約日期', `${booking.date}${weekdayText}`],
+        ['預約時段', `${booking.time} ～ ${booking.endTime}`],
+        ['姓名', booking.clientName],
+        ['聯絡電話', booking.clientPhone]
+      ];
+
+      rows.forEach(([k, v]) => {
+        const row = document.createElement('div');
+        row.className = 'summary-row';
+        const kSpan = document.createElement('span');
+        kSpan.className = 'k';
+        kSpan.textContent = k;
+        const vSpan = document.createElement('span');
+        vSpan.className = 'v';
+        vSpan.textContent = v;
+        row.appendChild(kSpan);
+        row.appendChild(vSpan);
+        box.appendChild(row);
+      });
+
+      $('mainView').classList.add('hidden');
+      $('successCard').style.display = 'block';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.querySelectorAll('.nav-pill[data-target]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const targetId = btn.getAttribute('data-target');
+        const el = document.getElementById(targetId);
+        if (el && el.offsetParent !== null) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+
+    document.querySelectorAll('.zoomable').forEach(el => {
+      el.addEventListener('click', () => {
+        const src = el.getAttribute('data-src');
+        const title = el.getAttribute('data-title') || '';
+        if (!src) return;
+        $('lightboxTitle').textContent = title;
+        $('lightboxImg').src = src;
+        $('lightbox').classList.add('open');
+      });
+    });
+
+    $('lightboxClose').addEventListener('click', () => $('lightbox').classList.remove('open'));
+    $('lightbox').addEventListener('click', e => {
+      if (e.target === $('lightbox')) $('lightbox').classList.remove('open');
+    });
+
+    $('prevMonthBtn').addEventListener('click', () => {
+      state.viewMonth--;
+      if (state.viewMonth < 0) { state.viewMonth = 11; state.viewYear--; }
+      renderCalendar();
+    });
+
+    $('nextMonthBtn').addEventListener('click', () => {
+      state.viewMonth++;
+      if (state.viewMonth > 11) { state.viewMonth = 0; state.viewYear++; }
+      renderCalendar();
+    });
+
+    $('clientName').addEventListener('input', updateSubmitState);
+    $('clientPhone').addEventListener('input', updateSubmitState);
+    $('agreeRules').addEventListener('change', updateSubmitState);
+
+    $('submitBtn').addEventListener('click', async () => {
+      if (state.submitting) return;
+      if (!$('agreeRules').checked) {
+        showError('請先勾選同意預約規則。');
+        return;
+      }
+      const payload = {
+        clientName: $('clientName').value.trim(),
+        clientPhone: $('clientPhone').value.trim(),
+        date: state.selectedDate,
+        time: state.selectedTime
+      };
+
+      state.submitting = true;
+      showError('');
+      updateSubmitState();
+
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          credentials: 'omit',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const result = await res.json();
+        state.submitting = false;
+        if (result && result.success) {
+          renderSuccess(result.booking);
+        } else {
+          showError((result && result.message) || '預約失敗，請再試一次。');
+          if (result && result.conflict) {
+            loadData();
+          } else {
+            updateSubmitState();
+          }
+        }
+      } catch (err) {
+        state.submitting = false;
+        updateSubmitState();
+        showError('送出預約時發生錯誤：' + (err && err.message ? err.message : err));
+      }
+    });
+
+    $('bookAgainBtn').addEventListener('click', () => {
+      $('clientName').value = '';
+      $('clientPhone').value = '';
+      $('agreeRules').checked = false;
+      loadData();
+    });
+
+    loadData();
+  </script>
+</body>
+</html>
